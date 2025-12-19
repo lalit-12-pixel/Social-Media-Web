@@ -11,6 +11,7 @@ import OpenLoader from "./component/openloader.jsx";
 import { Analytics } from "@vercel/analytics/react";
 
 
+
 function App() {
   const location = useLocation();
   const shouldHideFooter = location.pathname.startsWith("/settings");
