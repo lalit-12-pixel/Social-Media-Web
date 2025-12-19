@@ -6,63 +6,31 @@ import { IoCreate } from "react-icons/io5";
 import { AiFillFire } from "react-icons/ai";
 import { IoIosSettings } from "react-icons/io";
 import { useState, useEffect } from "react";
-const API_URL = import.meta.env.VITE_API_URL;
+import { useFirebase } from "../context/postlist";
 
 function Sidebar() {
   const location = useLocation();
   const currentPath = location.pathname;
   const navigate = useNavigate();
+  const firebase = useFirebase();
 
   const [login, setLogin] = useState(true);
   const [user, setUser] = useState(null);
 
   useEffect(() => {
-    const checkLogin = async () => {
-      try {
-        const response = await fetch(`${API_URL}/`, {
-          credentials: "include",
-        });
-        const data = await response.json();
-        if (response.ok && data.user) {
-          setLogin(true);
-          setUser(data.user);
-        } else {
-          setLogin(false);
-          setUser(null);
-        }
-      } catch (error) {
-        setLogin(false);
-        setUser(null);
-      }
+    const loadUser = async () => {
+      const User = await firebase.getUser();
+      setUser(User);
+      setLogin(!!User);
     };
-    checkLogin();
-  }, [location]);
 
-  const handleSignout = async (e) => {
-    e.preventDefault();
+    loadUser();
+  }, [firebase]);
 
-    try {
-      const response = await fetch(`${API_URL}/auth/signout`, {
-        method: "POST",
-        credentials: "include",
-      });
 
-      const data = await response.json();
-
-      if (response.ok && data.success) {
-        setLogin(false);
-        navigate("/login");
-      } else {
-        alert("Logout failed");
-      }
-    } catch (err) {
-      alert("Logout error. Please try again.");
-    }
-  };
 
   return (
     <>
-      {/*(only for mobile) */}
       <nav
         className="navbar navbar-dark bg-dark shadow-sm d-flex d-md-none"
         style={{
@@ -94,7 +62,7 @@ function Sidebar() {
             }}
           >
             <img
-              src="/webicon3.png"
+              src={user?.profilePhoto || "/logo5.png"}
               alt="Logo"
               style={{ height: "2.5rem", width: "2.5rem" }}
             />
@@ -148,7 +116,15 @@ function Sidebar() {
 
               {login ? (
                 <li>
-                  <button className="dropdown-item " onClick={handleSignout}>
+                  <button
+                    className="dropdown-item "
+                    onClick={async () => {
+                      await firebase.Logout();
+                      setUser(null);
+                      setLogin(false);
+                      navigate("/login");
+                    }}
+                  >
                     <span className=" text-danger">
                       Log out @{user?.username}
                     </span>
@@ -166,7 +142,6 @@ function Sidebar() {
         </div>
       </nav>
 
-      {/* for mobile screen */}
       <div
         className="d-flex d-md-none justify-content-center align-items-center mobilenav"
         style={{
@@ -250,10 +225,10 @@ function Sidebar() {
           <li className="nav-item" style={{ height: "60px" }}>
             <Link to={"/about"}>
               <img
-                src="/webicon.png"
+                src="/logo5.png"
                 alt="Logo"
                 className="logo"
-                style={{ width: "58px", height: "58px" }}
+                style={{ width: "50px", height: "50px" }}
               />
             </Link>
           </li>
@@ -310,7 +285,7 @@ function Sidebar() {
             type="button"
           >
             <img
-              src={user?.avatar || "/webicon3.png"}
+             src={user?.profilePhoto || "/logo5.png"}
               alt="avatar"
               width="40"
               height="40"
@@ -365,7 +340,12 @@ function Sidebar() {
               <li style={{ height: "50px" }}>
                 <button
                   className="dropdown-item d-flex align-items-center gap-2 "
-                  onClick={handleSignout}
+                  onClick={async () => {
+                    await firebase.Logout();
+                    setUser(null);
+                    setLogin(false);
+                    navigate("/login");
+                  }}
                   style={{ lineHeight: "45px", borderRadius: "10px" }}
                 >
                   <span className="text-danger">Log out @{user?.username}</span>

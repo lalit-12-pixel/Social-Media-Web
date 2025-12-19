@@ -2,118 +2,42 @@ import React, { useEffect, useState, useContext } from "react";
 import { Link, useNavigate, useLocation, Outlet } from "react-router-dom";
 import Loader from "./loader";
 import { Helmet } from "react-helmet";
-import { PostContext } from "../store/postlist";
 import { MdDelete } from "react-icons/md";
 import { FaMapMarkerAlt } from "react-icons/fa";
 import { BsCalendarDate } from "react-icons/bs";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import SmallLoader from "./smallloader";
-
+import { useFirebase } from "../context/postlist";
 dayjs.extend(relativeTime);
 
 const Profile = () => {
   const location = useLocation();
+  const firebase = useFirebase();
   const currentPath = location.pathname;
   const navigate = useNavigate();
-  const { deletePost } = useContext(PostContext);
   const [user, setUser] = useState(null);
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [load, setLoad] = useState(false);
-  const [scrollingLocked, setScrollingLocked] = useState(false);
-  const [page, setPage] = useState(1);
 
   // Session check
   useEffect(() => {
-    const checkSession = async () => {
-      setLoading(true);
-      try {
-        const res = await fetch("http://localhost:3001/", {
-          credentials: "include",
-        });
-
-        if (res.ok) {
-          const data = await res.json();
-          setUser({
-            name: data.user.name,
-            email: data.user.email,
-            username: data.user.username,
-            avatar: data.user.avatar || "/webicon3.png",
-            location: data.user.location,
-            DOB: data.user.DOB,
-            bio: data.user.bio || "",
-            user: data.user.user,
-            joined: dayjs(data.user.createdAt).format("MMMM YYYY"),
-          });
-        } else {
-          navigate("/login");
-        }
-      } catch (err) {
-        console.error("Session check failed:", err);
-        navigate("/login");
-      } finally {
-        setLoading(false);
-      }
+    if (!firebase.user) {
+      navigate("/login", { replace: true });
+      return;
+    }
+    const fetchUser = async () => {
+      const userData = await firebase.getUser();
+      setUser(userData);
     };
 
-    checkSession();
-  }, [location.state?.profileUpdated]);
+    fetchUser();
+  }, [firebase.user, navigate]);
 
-  // Fetch paginated posts
-  useEffect(() => {
-    if (!user) return;
+  console.log(user);
 
-    const fetchPosts = async () => {
-      setLoad(true);
-      try {
-        const resPosts = await fetch(
-          `http://localhost:3001/myposts?_limit=5&_page=${page}`,
-          {
-            credentials: "include",
-          }
-        );
-        if (resPosts.ok) {
-          const postData = await resPosts.json();
-          setPosts((prevPosts) => [...prevPosts, ...postData.posts]);
-        } else {
-          console.error("Failed to fetch posts");
-        }
-      } catch (err) {
-        console.error("Error fetching posts:", err);
-      } finally {
-        setLoad(false);
-      }
-    };
-
-    fetchPosts();
-  }, [page, user]);
-
-  // Infinite scroll
-  const handleInfiniteScroll = () => {
-    if (
-      window.innerHeight + document.documentElement.scrollTop + 300 >=
-        document.documentElement.scrollHeight &&
-      !load &&
-      !scrollingLocked
-    ) {
-      setScrollingLocked(true);
-      setPage((prev) => prev + 1);
-    }
-  };
-
-  useEffect(() => {
-    if (!load) {
-      setScrollingLocked(false);
-    }
-  }, [load]);
-
-  useEffect(() => {
-    window.addEventListener("scroll", handleInfiniteScroll);
-    return () => window.removeEventListener("scroll", handleInfiniteScroll);
-  }, []);
-
-  if (loading || !user) return <Loader />;
+  if (firebase.loading || !firebase?.user) return <Loader />;
 
   return (
     <>
@@ -123,14 +47,18 @@ const Profile = () => {
 
       <div className="container profile-container py-3 px-3 px-sm-4">
         <div className="d-flex flex-column flex-sm-row gap-3 mb-3 align-items-sm-start align-items-center text-center text-sm-start">
-          <img src={user.avatar} alt="Avatar" className="profile-avatar" />
+          <img
+            src={user?.profilePhoto}
+            alt="Avatar"
+            className="profile-avatar"
+          />
 
           <div className="flex-grow-1">
             <div className="d-flex flex-row justify-content-between align-items-center mb-2 gap-2 flex-wrap">
               <div className="text-start">
-                <h5 className="fw-bold mb-1 mb-sm-0">{user.name}</h5>
+                <h5 className="fw-bold mb-1 mb-sm-0">{user?.name}</h5>
                 <p className=" mb-0" style={{ color: "#71767b" }}>
-                  @{user.username}
+                  @{user?.username}
                 </p>
               </div>
 
@@ -142,42 +70,37 @@ const Profile = () => {
               </Link>
             </div>
 
-            <div className="d-flex gap-3 small mb-2">
-              <span>
-                <strong>55</strong> Following
-              </span>
-              <span>
-                <strong>0</strong> Followers
-              </span>
-              <span>
-                <strong>{posts.length}</strong> Posts
-              </span>
-            </div>
-
             <div
               className="d-flex flex-wrap gap-3  mb-2"
               style={{ color: "#71767b" }}
             >
-              {user.location && (
+              {user?.location && (
                 <span>
                   <FaMapMarkerAlt size={14} className="me-1" />
-                  {user.location}
+                  {user?.location}
                 </span>
               )}
-              {user.DOB && (
+              {user?.DOB && (
                 <span>
                   <BsCalendarDate size={14} className="me-1" />
-                  Born {dayjs(user.DOB).format("DD MMMM YYYY")}
+                  Born {dayjs(user?.DOB).format("DD MMMM YYYY")}
                 </span>
               )}
+              {/* <span>
+                <BsCalendarDate size={14} className="me-1" />
+                Joined {user?.createdAt}
+              </span> */}
               <span>
                 <BsCalendarDate size={14} className="me-1" />
-                Joined {user.joined}
+                Joined{" "}
+                {user?.createdAt
+                  ? dayjs(user.createdAt.toDate()).format("MMM YYYY")
+                  : ""}
               </span>
             </div>
 
-            {user.bio && (
-              <p className="fw-medium small mt-2 text-start">{user.bio}</p>
+            {user?.bio && (
+              <p className="fw-medium small mt-2 text-start">{user?.bio}</p>
             )}
           </div>
         </div>
@@ -203,7 +126,7 @@ const Profile = () => {
 
         {currentPath === "/profile" ? (
           <div>
-            {!load && posts.length === 0 ? (
+            {!load && posts?.length === 0 ? (
               <p>No posts found.</p>
             ) : (
               posts.map((post) => (
@@ -234,9 +157,9 @@ const Profile = () => {
                         "Are you sure you want to delete the post?"
                       );
                       if (sure) {
-                        await deletePost(post._id);
+                        await deletePost(post?._id);
                         setPosts((prev) =>
-                          prev.filter((p) => p._id !== post._id)
+                          prev.filter((p) => p._id !== post?._id)
                         );
                       }
                     }}
@@ -246,7 +169,7 @@ const Profile = () => {
 
                   <div className="d-flex align-items-center mb-2">
                     <img
-                      src={post.user?.avatar || "/webicon3.png"}
+                      src={user?.profilePhoto || "/webicon3.png"}
                       alt="avatar"
                       className="rounded-circle me-2"
                       style={{
@@ -256,10 +179,10 @@ const Profile = () => {
                       }}
                     />
                     <div>
-                      <strong>{post.user?.name || "Unknown"}</strong>
+                      <strong>{user?.name || "Unknown"}</strong>
                       <div style={{ color: "#71767b" }}>
-                        @{post.user?.username || "anonymous"} •{" "}
-                        {dayjs(post.createdAt).fromNow()}
+                        @{user?.username || "anonymous"} •{" "}
+                        {dayjs(post?.createdAt).fromNow()}
                       </div>
                     </div>
                   </div>
@@ -268,7 +191,7 @@ const Profile = () => {
                     {post.description}
                   </p>
 
-                  {post.imageUrl && (
+                  {post?.imageUrl && (
                     <img
                       src={post.imageUrl}
                       alt="post"

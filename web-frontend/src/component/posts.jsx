@@ -2,42 +2,50 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import { useContext, useState, useEffect } from "react";
 import { Helmet } from "react-helmet";
 import Post from "./post.jsx";
-import { PostContext } from "../store/postlist.jsx";
 import Loader from "./loader.jsx";
 import SmallLoader from "./smallloader.jsx";
-
+import { useFirebase } from "../context/postlist.jsx";
 const filterOptions = ["Daily"];
 
 const Posts = () => {
-  const { posts, loading, setLoading, setPage, initialloading } =
-    useContext(PostContext);
+  const firebase = useFirebase();
   const [activeFilter, setActiveFilter] = useState("Daily");
-  const [scrollingLocked, setScrollingLocked] = useState(false);
-
-  const handelInfiniteScroll = () => {
-    if (
-      window.innerHeight + document.documentElement.scrollTop + 300 >=
-        document.documentElement.scrollHeight &&
-      !loading &&
-      !scrollingLocked
-    ) {
-      setScrollingLocked(true);
-      setPage((prev) => prev + 1);
-    }
-  };
+  // const [scrollingLocked, setScrollingLocked] = useState(false);
+  const [data, Setdata] = useState([]);
 
   useEffect(() => {
-    if (!loading) {
-      setScrollingLocked(false);
-    }
-  }, [loading]);
+    const fetchPosts = async () => {
+      const posts = await firebase.GetPosts();
+      Setdata(posts);
+    };
 
-  useEffect(() => {
-    window.addEventListener("scroll", handelInfiniteScroll);
-    return () => window.removeEventListener("scroll", handelInfiniteScroll);
-  }, []);
+    fetchPosts();
+  }, [firebase.user]);
 
-  if (initialloading) {
+  console.log(data);
+
+  // const handelInfiniteScroll = () => {
+  //   if (
+  //     window.innerHeight + document.documentElement.scrollTop + 300 >=
+  //       document.documentElement.scrollHeight &&
+  //     !loading &&
+  //     !scrollingLocked
+  //   ) {
+  //     setScrollingLocked(true);
+  //     setPage((prev) => prev + 1);
+  //   }
+  // };
+  // useEffect(() => {
+  //   if (!loading) {
+  //     setScrollingLocked(false);
+  //   }
+  // }, [loading]);
+  // useEffect(() => {
+  //   window.addEventListener("scroll", handelInfiniteScroll);
+  //   return () => window.removeEventListener("scroll", handelInfiniteScroll);
+  // }, []);
+
+  if (firebase.loading) {
     return (
       <>
         <Helmet>
@@ -113,10 +121,9 @@ const Posts = () => {
       <div
         className=""
         style={{
-          maxWidth: "700px",
+          maxWidth: "720px",
           width: "100%",
           margin: " 0.8rem auto",
-          display: "flex",
           alignItems: "center",
           userSelect: "none",
         }}
@@ -129,17 +136,13 @@ const Posts = () => {
       </div>
 
       {/* Posts */}
-      {posts && posts.length > 0 ? (
+      {data && data.length > 0 ? (
         <div
           className="d-flex flex-wrap justify-content-center"
           style={{ gap: "1rem" }}
         >
-          {posts.map((post) => (
-            <Post
-              key={post.id}
-              post={post}
-              activeFilter={activeFilter}
-            />
+          {data.map((post) => (
+            <Post key={post.id} post={post} activeFilter={activeFilter} />
           ))}
         </div>
       ) : (
@@ -159,8 +162,11 @@ const Posts = () => {
         </div>
       )}
 
-      {loading && <div style={{width:"100%",height:"5rem"}}>
-      <SmallLoader/> </div>}
+      {firebase.loading && (
+        <div style={{ width: "100%", height: "5rem" }}>
+          <SmallLoader />{" "}
+        </div>
+      )}
     </>
   );
 };

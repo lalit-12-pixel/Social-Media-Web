@@ -17,42 +17,12 @@ const Security = () => {
   const handleDeleteAccount = async (id) => {
     const confirmed = confirm("Are you sure you want to delete your account?");
     if (!confirmed) return;
-    const response = await fetch(`http://localhost:3001/deleteuser/${id}`, {
-      method: "DELETE",
-      credentials: "include",
-    });
-    alert("Account deleted successfully!");
-    navigate("/home");
-    window.location.reload();
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.message || "Failed to delete account");
-    }
+   
   };
 
   useEffect(() => {
     const checkSession = async () => {
-      try {
-        const res = await fetch("http://localhost:3001/", {
-          credentials: "include",
-        });
-        if (res.ok) {
-          const data = await res.json();
-          setUser({
-            id: data.user._id,
-            name: data.user.name,
-            email: data.user.email,
-            username: data.user.username,
-            avatar: data.user.avatar || "/webicon3.png",
-          });
-        } else {
-          navigate("/login");
-        }
-      } catch (err) {
-        navigate("/login");
-      } finally {
-        setLoading(false);
-      }
+      
     };
 
     checkSession();

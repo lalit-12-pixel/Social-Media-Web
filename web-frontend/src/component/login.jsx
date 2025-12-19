@@ -1,44 +1,40 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet";
+import { useFirebase } from "../context/postlist";
 
 const Login = () => {
   const navigate = useNavigate();
+  const firebase = useFirebase();
   const emailRef = useRef(null);
   const passwordRef = useRef(null);
-  const [errors, setErrors] = useState([]);
+  const [errors, setErrors] = useState("");
+
+  useEffect(() => {
+    if (!firebase.loading && firebase.isLoggedIn) {
+      navigate("/");
+    }
+  }, [firebase.loading, firebase.isLoggedIn, navigate]);
 
   const handleLogin = async (e) => {
     e.preventDefault();
-
     const email = emailRef.current.value;
     const password = passwordRef.current.value;
 
     try {
-      const res = await fetch("http://localhost:3001/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({ email, password }),
-      });
-
-      const data = await res.json();
-
-      if (res.ok && data.success) {
-        navigate("/home");
-      } else {
-        if (passwordRef.current) passwordRef.current.value = "";
-        setErrors(data.errors || [{ msg: "Login failed. Please try again." }]);
-      }
+      setErrors("");
+      await firebase.LoginwithEmail(email, password);
     } catch (err) {
-      setErrors([{ msg: "Something went wrong. Please try again." }]);
+      setErrors(err.message || "Something went wrong");
     }
   };
 
-  const handleGoogleSignup = () => {
-    window.location.href = "http://localhost:3001/auth/google";
+  const handleGoogleSignup = async () => {
+    try {
+      await firebase.googleLogin();
+    } catch (error) {
+      setErrors(error.message || "Google login failed");
+    }
   };
 
   return (
@@ -46,9 +42,9 @@ const Login = () => {
       <Helmet>
         <title>Log in to your Account</title>
       </Helmet>
-      <form method="post" onSubmit={handleLogin}>
+      <form  onSubmit={handleLogin}>
         <div
-        className="onmobile"
+          className="onmobile"
           style={{
             width: "95%",
             maxWidth: "600px",
@@ -62,7 +58,7 @@ const Login = () => {
           <h2
             style={{
               marginBottom: "24px",
-              marginTop:"10px",
+              marginTop: "10px",
               textAlign: "center",
               fontWeight: "600",
               fontSize: "1.5rem",
@@ -71,7 +67,7 @@ const Login = () => {
             Login to Your Account
           </h2>
 
-          {errors.length > 0 && (
+          {errors && (
             <div
               style={{
                 border: "1px solid #ff4d4d",
@@ -92,7 +88,12 @@ const Login = () => {
           <div style={{ marginBottom: "16px" }}>
             <label
               htmlFor="email"
-              style={{ fontWeight: "500", display: "block", marginBottom: "6px" ,marginLeft:"5px"}}
+              style={{
+                fontWeight: "500",
+                display: "block",
+                marginBottom: "6px",
+                marginLeft: "5px",
+              }}
             >
               Email
             </label>
@@ -116,7 +117,12 @@ const Login = () => {
           <div style={{ marginBottom: "24px" }}>
             <label
               htmlFor="password"
-              style={{ fontWeight: "500", display: "block", marginBottom: "6px" , marginLeft:"5px"}}
+              style={{
+                fontWeight: "500",
+                display: "block",
+                marginBottom: "6px",
+                marginLeft: "5px",
+              }}
             >
               Password
             </label>

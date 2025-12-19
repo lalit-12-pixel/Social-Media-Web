@@ -17,7 +17,7 @@ const OpenLoader = () => {
         style={{ width: "8rem", height: "8rem" }}
       >
         <img
-          src="/webicon.png"
+          src="/website-logo2.png"
           alt="logo"
           style={{ width: "8rem", height: "8rem", objectFit: "cover" }}
         />

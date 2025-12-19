@@ -1,61 +1,37 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
-import { PostContext } from "../store/postlist.jsx";
 import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet";
 import { FaCamera } from "react-icons/fa";
 import { RxCross2 } from "react-icons/rx";
+import { useFirebase } from "../context/postlist";
+import Loader from "./loader";
 
 const Createpost = () => {
   const navigate = useNavigate();
-  const { addPost } = useContext(PostContext);
+  const firebase = useFirebase();
   const Description = useRef(null);
-  const [file, setFile] = useState(null);
-  const [previewUrl, setPreviewUrl] = useState(null);
-  const fileInputRef = useRef(null);
+  // const [file, setFile] = useState(null);
+  // const fileInputRef = useRef(null);
 
-  useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        const res = await fetch("http://localhost:3001/", {
-          credentials: "include",
-        });
-        if (!res.ok) navigate("/login");
-      } catch (error) {
-        console.error("Auth check failed:", error);
-        navigate("/login");
-      }
-    };
-    checkAuth();
-  }, [navigate]);
-
-  const handleChange = (e) => {
-    const selectedFile = e.target.files[0];
-    if (selectedFile) {
-      setFile(selectedFile);
-      setPreviewUrl(URL.createObjectURL(selectedFile));
-    }
-  };
-
-  useEffect(() => {
-    return () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-    };
-  }, [previewUrl]);
-
-  const handleOnSubmit = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const description = Description.current.value;
+    const texts = Description.current.value;
     try {
-      await addPost(file, description);
-      navigate("/");
+      await firebase.CreatePost(texts);
+      Description.current.value = "";
+      navigate("/", { replace: true });
     } catch (err) {
-      console.error("Failed to create post:", err);
-    }
+      console.log(err);
+    } 
   };
 
-  const handleIconClick = () => {
-    fileInputRef.current.click();
-  };
+  // useEffect(() => {
+  //   return () => {
+  //     if (previewUrl) URL.revokeObjectURL(previewUrl);
+  //   };
+  // }, [previewUrl]);
+
+ 
 
   return (
     <>
@@ -63,55 +39,54 @@ const Createpost = () => {
         <title>Share Your Thought</title>
       </Helmet>
 
-      <form method="post" onSubmit={handleOnSubmit}>
-        <div
-          className="onmobile"
+      <div
+        className="onmobile"
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          width: "95%",
+          maxWidth: "650px",
+          margin: "5rem auto 15rem auto",
+          padding: "24px",
+          maxHeight: "800px",
+          overflowY: "auto",
+          border: "1px solid #4a4848ff",
+          borderRadius: "25px",
+          boxShadow: "0 8px 20px rgba(0,0,0,0.1)",
+          userSelect: "none",
+        }}
+      >
+        <h4
           style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            width: "95%",
-            maxWidth: "650px",
-            margin: "5rem auto 15rem auto",
-            padding: "24px",
-            maxHeight: "800px",
-            overflowY: "auto",
-            border: "1px solid #4a4848ff",
-            borderRadius: "25px",
-            boxShadow: "0 8px 20px rgba(0,0,0,0.1)",
+            marginBottom: "25px",
+            textAlign: "center",
+            fontWeight: "bold",
+            fontSize: "1.5rem",
             userSelect: "none",
           }}
         >
-          <h4
-            style={{
-              marginBottom: "25px",
-              textAlign: "center",
-              fontWeight: "bold",
-              fontSize: "1.5rem",
-              userSelect: "none",
-            }}
-          >
-            Share Your Thought
-          </h4>
+          Share Your Thought
+        </h4>
 
-          <textarea
-            name="description"
-            placeholder="Your thought here..."
-            ref={Description}
-            style={{
-              width: "100%",
-              height: "100px",
-              padding: "12px",
-              border: "1px solid #4a4848ff",
-              borderRadius: "8px",
-              resize: "none",
-              fontSize: "1rem",
-              marginBottom: "20px",
-            }}
-            required
-          />
+        <textarea
+          name="description"
+          placeholder="Your thought here..."
+          ref={Description}
+          style={{
+            width: "100%",
+            height: "100px",
+            padding: "12px",
+            border: "1px solid #4a4848ff",
+            borderRadius: "8px",
+            resize: "none",
+            fontSize: "1rem",
+            marginBottom: "20px",
+          }}
+          required
+        />
 
-          {previewUrl && (
+        {/* {previewUrl && (
             <div
               style={{
                 width: "100%",
@@ -165,9 +140,9 @@ const Createpost = () => {
             onChange={handleChange}
             ref={fileInputRef}
             style={{ display: "none" }}
-          />
+          /> */}
 
-          <button
+        {/* <button
             type="button"
             className="button-upload"
             onClick={handleIconClick}
@@ -189,26 +164,26 @@ const Createpost = () => {
           >
             <FaCamera />
             Upload Image
-          </button>
+          </button> */}
 
-          <button
-            type="submit"
-            className="btn btn-primary"
-            style={{
-              width: "50%",
-              padding: "12px",
-              fontSize: "1rem",
-              fontWeight: "600",
-              borderRadius: "8px",
-              backgroundColor: "#0d6efd",
-              borderColor: "#0d6efd",
-              color: "#fff",
-            }}
-          >
-            Create Post
-          </button>
-        </div>
-      </form>
+        <button
+  
+          onClick={handleSubmit}
+          className="btn btn-primary"
+          style={{
+            width: "50%",
+            padding: "12px",
+            fontSize: "1rem",
+            fontWeight: "600",
+            borderRadius: "8px",
+            backgroundColor: "#0d6efd",
+            borderColor: "#0d6efd",
+            color: "#fff",
+          }}
+        >
+          Create Post
+        </button>
+      </div>
     </>
   );
 };

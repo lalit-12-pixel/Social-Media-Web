@@ -25,35 +25,7 @@ const Editprofile = () => {
 
   useEffect(() => {
     const checkSession = async () => {
-      try {
-        const res = await fetch("http://localhost:3001/", {
-          credentials: "include",
-        });
-
-        if (res.ok) {
-          const data = await res.json();
-          const u = {
-            name: data.user.name,
-            email: data.user.email,
-            username: data.user.username,
-            avatar: data.user.avatar || "/webicon3.png",
-            bio: data.user.bio || "",
-            DOB: data.user.DOB?.slice(0, 10),
-            location: data.user.location || "",
-            joined: dayjs(data.user.createdAt).format("MMMM YYYY"),
-          };
-          setUser(u);
-          setDob(u.DOB || "");
-          setAvatarPreview(u.avatar);
-        } else {
-          navigate("/profile");
-        }
-      } catch (err) {
-        navigate("/profile");
-      } finally {
-        hasProfileLoadedOnce = true;
-        setLoading(false);
-      }
+      
     };
 
     checkSession();
@@ -94,22 +66,7 @@ const Editprofile = () => {
       formData.append("avatar", avatarInputRef.current.files[0]);
     }
 
-    try {
-      const res = await fetch("http://localhost:3001/editprofile", {
-        method: "PUT",
-        credentials: "include",
-        body: formData,
-      });
-
-      if (res.ok) {
-        navigate("/profile", { state: { profileUpdated: true } });
-      } else {
-        const data = await res.json();
-        console.error("Update failed:", data);
-      }
-    } catch (err) {
-      console.error(err);
-    }
+   
   };
   
   if (loading || !user) return <SmallLoader />;

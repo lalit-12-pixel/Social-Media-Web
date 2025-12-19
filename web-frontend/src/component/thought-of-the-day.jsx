@@ -8,14 +8,7 @@ const ThoughtOfTheDay = () => {
 
   const fetchBestThought = async () => {
     setLoading(true);
-    try {
-      const res = await fetch("http://localhost:3001/bestpost");
-      const data = await res.json();
-      setThought(data);
-    } catch (err) {
-      console.error("Failed to load thought:", err);
-    }
-    setLoading(false);
+    
   };
 
   useEffect(() => {

@@ -4,64 +4,60 @@ import "./component/nav.css";
 import "./component/post.css";
 import Footer from "./component/footer.jsx";
 import Sidebar from "./component/sidebar.jsx";
-import { PostProvider } from "./store/postlist.jsx";
 import { Outlet, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
 import OpenLoader from "./component/openloader.jsx";
 import { Analytics } from "@vercel/analytics/react";
-
+import { useFirebase } from "./context/postlist.jsx";
 
 function App() {
   const location = useLocation();
+  const firebase = useFirebase();
+  const [open, setOpen] = useState(true);
   const shouldHideFooter = location.pathname.startsWith("/settings");
-
-  const [loading, setLoading] = useState(true);
-
   useEffect(() => {
     const timer = setTimeout(() => {
-      setLoading(false);
-    }, 1500);
+      setOpen(false);
+    }, 2000);
     return () => clearTimeout(timer);
   }, []);
 
-  if (loading) {
+  if (open) {
     return <OpenLoader />;
   }
 
   return (
-    <PostProvider>
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          minHeight: "100vh",
-          width: "100%",
-          overflowX: "hidden",
-        }}
-      >
-        <div style={{ display: "flex", flex: 1 }}>
-          <Sidebar />
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        minHeight: "100vh",
+        width: "100%",
+        overflowX: "hidden",
+      }}
+    >
+      <div style={{ display: "flex", flex: 1 }}>
+        <Sidebar />
 
-          <div
-            className="main-content"
-            style={{
-              width: "100%",
-              marginLeft: "5rem",
-              padding: " 0.5rem",
-            }}
-          >
-            <Outlet />
-          </div>
+        <div
+          className="main-content"
+          style={{
+            width: "100%",
+            marginLeft: "5rem",
+            padding: "0.5rem",
+          }}
+        >
+          <Outlet />
         </div>
-        <Analytics/>
-
-        {!shouldHideFooter && (
-          <div className="footer">
-            <Footer />
-          </div>
-        )}
       </div>
-    </PostProvider>
+
+      {!shouldHideFooter && (
+        <div className="footer">
+          <Footer />
+        </div>
+      )}
+      <Analytics />
+    </div>
   );
 }
 

@@ -1,54 +1,59 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet";
+import { useFirebase } from "../context/postlist";
+import Loader from "./loader";
 
 const Signup = () => {
   const navigate = useNavigate();
+  const firebase = useFirebase();
   const nameRef = useRef(null);
   const emailRef = useRef(null);
   const usernameRef = useRef(null);
   const passwordRef = useRef(null);
   const confirmPasswordRef = useRef(null);
-  const [errors, setErrors] = useState([]);
+  const [errors, setErrors] = useState("");
+
+  useEffect(() => {
+    if (!firebase.loading && firebase.isLoggedIn) {
+      navigate("/");
+    }
+  }, [firebase.loading, firebase.isLoggedIn, navigate]);
+
+  if (firebase.loading) {
+    return <Loader/>; 
+  }
 
   const handleSignup = async (e) => {
     e.preventDefault();
+    const name = nameRef.current.value;
+    const email = emailRef.current.value;
+    const username = usernameRef.current.value;
+    const password = passwordRef.current.value;
+    const confirmpassword = confirmPasswordRef.current.value;
 
-    const formData = {
-      name: nameRef.current.value,
-      username: usernameRef.current.value,
-      email: emailRef.current.value,
-      password: passwordRef.current.value,
-      confirmPassword: confirmPasswordRef.current.value,
-    };
-
+    if (!name || !email || !username || !password || !confirmpassword) {
+      setErrors("All fields are required");
+      return;
+    }
+    if (password != confirmpassword) {
+      setErrors("Passwords do not match");
+      return;
+    }
     try {
-      const res = await fetch("http://localhost:3001/signup", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify(formData),
-      });
-
-      const data = await res.json();
-
-      if (res.ok && data.success) {
-        navigate("/");
-      } else {
-        if (passwordRef.current) passwordRef.current.value = "";
-        if (confirmPasswordRef.current) confirmPasswordRef.current.value = "";
-        setErrors(data.errors || [{ msg: "Signup failed. Please try again." }]);
-      }
+      setErrors("");
+      await firebase.createUserWithEmail(email, password, name, username);
     } catch (err) {
-      console.error("Signup error:", err);
-      setErrors([{ msg: "Something went wrong. Please try again." }]);
+      setErrors(err.message);
     }
   };
 
-  const handleGoogleSignup = () => {
-    window.location.href = "http://localhost:3001/auth/google";
+  const handleGoogleSignup = async () => {
+    try {
+      await firebase.googleLogin();
+    } catch (error) {
+      setErrors(error.message || "Google signup failed");
+    }
   };
 
   return (
@@ -73,20 +78,16 @@ const Signup = () => {
             >
               <h2
                 className="text-center mb-4 fw-bold"
-                style={{ fontSize: "1.7rem", fontWeight: "600", userSelect: "none", }}
+                style={{
+                  fontSize: "1.7rem",
+                  fontWeight: "600",
+                  userSelect: "none",
+                }}
               >
                 Create Your Account
               </h2>
 
-              {errors.length > 0 && (
-                <div className="alert alert-danger">
-                  <ul className="mb-0">
-                    {errors.map((err, index) => (
-                      <li key={index}>{err.msg || err}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+              {errors && <div className="alert alert-danger">{errors}</div>}
 
               <form onSubmit={handleSignup}>
                 <div className="mb-3 ">
@@ -181,7 +182,7 @@ const Signup = () => {
                     padding: "10px",
                     fontSize: "0.95rem",
                     fontWeight: "500",
-                     userSelect: "none",
+                    userSelect: "none",
                   }}
                 >
                   Sign Up
@@ -202,18 +203,21 @@ const Signup = () => {
                   borderRadius: "8px",
                   color: "rgba(62, 58, 58, 1)",
                   fontWeight: "600",
-                   userSelect: "none",
+                  userSelect: "none",
                 }}
               >
                 <img
                   src="/google.png"
                   alt="Google"
-                  style={{ width: "2rem", height: "2rem" ,}}
+                  style={{ width: "2rem", height: "2rem" }}
                 />
                 Sign up with Google
               </button>
 
-              <p className="mt-4 text-center" style={{ fontSize: "0.9rem" , userSelect: "none",}}>
+              <p
+                className="mt-4 text-center"
+                style={{ fontSize: "0.9rem", userSelect: "none" }}
+              >
                 Already have an account?{" "}
                 <Link to="/login" className="text-primary text-decoration-none">
                   Login here

@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import App from "./Appp.jsx";
 import { RouterProvider, createBrowserRouter } from "react-router-dom";
+import { FirebaseProvider } from "./context/postlist.jsx";
 import Posts from "./component/posts.jsx";
 import Createpost from "./component/createpost.jsx";
 import "bootstrap/dist/css/bootstrap.min.css";
@@ -64,4 +65,8 @@ const routes = [
 
 const router = createBrowserRouter(routes);
 const root = createRoot(document.getElementById("root"));
-root.render(<RouterProvider router={router} />);
+root.render(
+  <FirebaseProvider>
+    <RouterProvider router={router} />
+  </FirebaseProvider>
+);
