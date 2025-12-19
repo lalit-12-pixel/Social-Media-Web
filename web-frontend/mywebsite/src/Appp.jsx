@@ -8,7 +8,8 @@ import { PostProvider } from "./store/postlist.jsx";
 import { Outlet, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
 import OpenLoader from "./component/openloader.jsx";
-import { Analytics } from "@vercel/analytics/next";
+import { Analytics } from "@vercel/analytics/react";
+
 
 function App() {
   const location = useLocation();
