@@ -6,14 +6,14 @@ const Features = () => {
   return (
     <>
       <Helmet>
-        <title>Features | ThinkDeep</title>
+        <title>Features | Qubic</title>
       </Helmet>
 
 
       <section className="bg-primary text-white text-center py-5" style={{userSelect:"none"}}>
         <div className="container">
           <h1 className="display-5 fw-bold">Platform Features</h1>
-          <p className="lead">Explore what makes ThinkDeep a unique and powerful community platform</p>
+          <p className="lead">Explore what makes Qubic a unique and powerful community platform</p>
         </div>
       </section>
 
@@ -90,7 +90,7 @@ const Features = () => {
 
       <section className=" py-5 text-center" style={{userSelect:"none"}}>
         <div className="container">
-          <h2 className="fw-bold mb-3">Ready to experience ThinkDeep?</h2>
+          <h2 className="fw-bold mb-3">Ready to experience Qubic?</h2>
           <p className="lead">Join the platform and start sharing your thoughts today.</p>
           <Link to="/" className="btn btn-primary btn-lg mt-2">Get Started</Link>
         </div>

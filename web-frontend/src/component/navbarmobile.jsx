@@ -4,14 +4,14 @@ import { FaHome } from "react-icons/fa";
 import { IoPerson } from "react-icons/io5";
 import { IoCreate } from "react-icons/io5";
 import { AiFillFire } from "react-icons/ai";
-const Navbar=()=>{
-    return(
-        <div>
-             <ul className="nav nav-pills nav-flush flex-column mb-auto text-center">
+const Navbar = () => {
+  return (
+    <div>
+      <ul className="nav nav-pills nav-flush flex-column mb-auto text-center">
         <li className="nav-item" style={{ height: "60px" }}>
           <Link to={"/"}>
             <img
-              src="/webicon.png"
+              src="/logo5.png"
               alt="Logo"
               className="logo"
               style={{ width: "58px", height: "58px" }}
@@ -22,7 +22,7 @@ const Navbar=()=>{
           <Link
             to="/"
             className={`nav-link py-3  rounded-0 ${
-              currentPath === "/home"|| currentPath === "/" ? "active" : ""
+              currentPath === "/home" || currentPath === "/" ? "active" : ""
             }`}
             title="home"
           >
@@ -63,7 +63,7 @@ const Navbar=()=>{
           </Link>
         </li>
       </ul>
-        </div>
-    );
-}
+    </div>
+  );
+};
 export default Navbar;

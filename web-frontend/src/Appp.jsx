@@ -7,12 +7,8 @@ import Sidebar from "./component/sidebar.jsx";
 import { Outlet, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
 import OpenLoader from "./component/openloader.jsx";
-import { Analytics } from "@vercel/analytics/react";
-import { useFirebase } from "./context/postlist.jsx";
 
 function App() {
-  const location = useLocation();
-  const firebase = useFirebase();
   const [open, setOpen] = useState(true);
   const shouldHideFooter = location.pathname.startsWith("/settings");
   useEffect(() => {
@@ -56,7 +52,6 @@ function App() {
           <Footer />
         </div>
       )}
-      <Analytics />
     </div>
   );
 }

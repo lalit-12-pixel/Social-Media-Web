@@ -1,7 +1,6 @@
 import { createRoot } from "react-dom/client";
 import App from "./Appp.jsx";
 import { RouterProvider, createBrowserRouter } from "react-router-dom";
-import { FirebaseProvider } from "./context/postlist.jsx";
 import Posts from "./component/posts.jsx";
 import Createpost from "./component/createpost.jsx";
 import "bootstrap/dist/css/bootstrap.min.css";
@@ -20,13 +19,14 @@ import Profilearticles from "./component/profilemenu/profilearticles.jsx";
 import Profilereplis from "./component/profilemenu/profilereplies.jsx";
 import Faq from "./component/faq.jsx";
 import Features from "./component/features.jsx";
-import Landing from "./component/startapp.jsx";
+import AboutPage from "./component/AboutPage.jsx";
 import ThoughtOfTheDay from "./component/thought-of-the-day.jsx";
+import { PostProvider } from "./context/StorageContext.jsx";
 
 applyInitialTheme();
 
 const routes = [
-  { path: "/about", element: <Landing /> },
+  { path: "/about", element: <AboutPage /> },
   { path: "/faqs", element: <Faq /> },
   { path: "/features", element: <Features /> },
   {
@@ -66,7 +66,7 @@ const routes = [
 const router = createBrowserRouter(routes);
 const root = createRoot(document.getElementById("root"));
 root.render(
-  <FirebaseProvider>
+  <PostProvider>
     <RouterProvider router={router} />
-  </FirebaseProvider>
+  </PostProvider>,
 );

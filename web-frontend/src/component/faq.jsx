@@ -5,14 +5,14 @@ const Faq = () => {
   return (
     <>
       <Helmet>
-        <title>FAQs | ThinkDeep</title>
+        <title>FAQs | Qubic</title>
       </Helmet>
 
  
       <section className="bg-dark text-white text-center py-5">
         <div className="container">
           <h1 className="display-5 fw-bold">Frequently Asked Questions</h1>
-          <p className="lead">Find answers to common questions about ThinkDeep</p>
+          <p className="lead">Find answers to common questions about Qubic</p>
         </div>
       </section>
 
@@ -30,7 +30,7 @@ const Faq = () => {
                 aria-expanded="true"
                 aria-controls="faqCollapseOne"
               >
-                What is ThinkDeep.com about?
+                What is Qubic.com about?
               </button>
             </h2>
             <div
@@ -40,7 +40,7 @@ const Faq = () => {
               data-bs-parent="#faqAccordion"
             >
               <div className="accordion-body">
-                ThinkDeep is a community platform for tech, lifestyle, learning, and sharing ideas. It's your digital hub to explore, connect, and grow.
+                Qubic is a community platform for tech, lifestyle, learning, and sharing ideas. It's your digital hub to explore, connect, and grow.
               </div>
             </div>
           </div>

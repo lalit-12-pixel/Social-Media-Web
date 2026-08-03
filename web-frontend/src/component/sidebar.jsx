@@ -1,4 +1,4 @@
-import { useLocation, Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { FaHome } from "react-icons/fa";
 import { IoPerson } from "react-icons/io5";
@@ -6,28 +6,11 @@ import { IoCreate } from "react-icons/io5";
 import { AiFillFire } from "react-icons/ai";
 import { IoIosSettings } from "react-icons/io";
 import { useState, useEffect } from "react";
-import { useFirebase } from "../context/postlist";
-
+import { useData } from "../context/StorageContext";
 function Sidebar() {
-  const location = useLocation();
   const currentPath = location.pathname;
   const navigate = useNavigate();
-  const firebase = useFirebase();
-
-  const [login, setLogin] = useState(true);
-  const [user, setUser] = useState(null);
-
-  useEffect(() => {
-    const loadUser = async () => {
-      const User = await firebase.getUser();
-      setUser(User);
-      setLogin(!!User);
-    };
-
-    loadUser();
-  }, [firebase]);
-
-
+  const { user, Logout } = useData();
 
   return (
     <>
@@ -62,9 +45,9 @@ function Sidebar() {
             }}
           >
             <img
-              src={user?.profilePhoto || "/logo5.png"}
+              src={user?.ProfileImage || "default-profile.jpg"}
               alt="Logo"
-              style={{ height: "2.5rem", width: "2.5rem" }}
+              style={{ height: "2.2rem", width: "2.2rem" }}
             />
             <p
               className="fw-bold mb-0"
@@ -74,7 +57,7 @@ function Sidebar() {
                 marginLeft: "8px",
               }}
             >
-              ThinkDeep
+              Qubic{" "}
             </p>
           </Link>
 
@@ -114,19 +97,11 @@ function Sidebar() {
                 <hr className="dropdown-divider" />
               </li>
 
-              {login ? (
+              {user ? (
                 <li>
-                  <button
-                    className="dropdown-item "
-                    onClick={async () => {
-                      await firebase.Logout();
-                      setUser(null);
-                      setLogin(false);
-                      navigate("/login");
-                    }}
-                  >
+                  <button className="dropdown-item ">
                     <span className=" text-danger">
-                      Log out @{user?.username}
+                      Log out @{user?.UserName}
                     </span>
                   </button>
                 </li>
@@ -209,7 +184,6 @@ function Sidebar() {
           ))}
         </ul>
       </div>
-      {/* mobile screen ends here */}
 
       <div
         className="d-none d-md-flex flex-column flex-shrink-0"
@@ -224,12 +198,18 @@ function Sidebar() {
         <ul className="nav nav-pills nav-flush flex-column mb-auto text-center">
           <li className="nav-item" style={{ height: "60px" }}>
             <Link to={"/about"}>
-              <img
-                src="/logo5.png"
-                alt="Logo"
-                className="logo"
-                style={{ width: "50px", height: "50px" }}
-              />
+              <div className="d-flex justify-content-center align-items-center">
+                <img
+                  src="/logo5.png"
+                  alt="Logo"
+                  className="logo"
+                  style={{
+                    width: "2.5rem",
+                    height: "2.5rem",
+                    marginTop: "0.5rem",
+                  }}
+                />
+              </div>
             </Link>
           </li>
           <li>
@@ -256,13 +236,13 @@ function Sidebar() {
           </li>
           <li>
             <Link
-              to="/thought-of-the-day"
+              to="/settings"
               className={`nav-link py-3  rounded-0 ${
-                currentPath === "/thought-of-the-day" ? "active" : ""
+                currentPath === "/settings" ? "active" : ""
               }`}
               title="post of the day"
             >
-              <AiFillFire size={24} />
+              <IoIosSettings size={24} />
             </Link>
           </li>
           <li>
@@ -285,11 +265,12 @@ function Sidebar() {
             type="button"
           >
             <img
-             src={user?.profilePhoto || "/logo5.png"}
+              src={user?.profilePhoto || "/default-profile.jpg"}
               alt="avatar"
               width="40"
               height="40"
               className="rounded-circle"
+              style={{ border: ".5px solid #484545", boxShadow: "initial" }}
             />
           </button>
 
@@ -297,28 +278,6 @@ function Sidebar() {
             className="dropdown-menu text-small shadow rounded-3 custom-dropup-menu"
             style={{ minWidth: "13.6rem" }}
           >
-            <li style={{ height: "50px" }}>
-              <Link
-                className="dropdown-item d-flex align-items-center gap"
-                to="/settings/edit-profile"
-                style={{ lineHeight: "46px", borderRadius: "10px" }}
-              >
-                <IoIosSettings size={25} style={{ marginRight: "5px" }} />
-                Settings
-              </Link>
-            </li>
-
-            <li>
-              <hr
-                className="dropdown-divider "
-                style={{
-                  borderColor: "rgba(154, 147, 147, 0.3)",
-                  margin: "0",
-                  padding: "0 auto",
-                }}
-              />
-            </li>
-
             <li style={{ height: "50px" }}>
               <Link
                 className="dropdown-item d-flex align-items-center gap-2 h-100"
@@ -336,25 +295,22 @@ function Sidebar() {
               />
             </li>
 
-            {login ? (
-              <li style={{ height: "50px" }}>
+            {user ? (
+              <li style={{ height: "50px", margin: "0", padding: "0" }}>
                 <button
-                  className="dropdown-item d-flex align-items-center gap-2 "
-                  onClick={async () => {
-                    await firebase.Logout();
-                    setUser(null);
-                    setLogin(false);
-                    navigate("/login");
-                  }}
+                  className="dropdown-item d-flex align-items-center  "
                   style={{ lineHeight: "45px", borderRadius: "10px" }}
+                  onClick={Logout}
                 >
-                  <span className="text-danger">Log out @{user?.username}</span>
+                  <span className="text-danger">
+                    Log out @{user?.UserName}
+                  </span>
                 </button>
               </li>
             ) : (
-              <li style={{ height: "50px" }}>
+              <li style={{ height: "50px", margin: "0", padding: "0" }}>
                 <Link
-                  className="dropdown-item d-flex align-items-center gap-2"
+                  className="dropdown-item d-flex align-items-center "
                   to="/login"
                   style={{ lineHeight: "45px", borderRadius: "10px" }}
                 >

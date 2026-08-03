@@ -1,39 +1,26 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet";
-import { useFirebase } from "../context/postlist";
-
+import { useData } from "../context/StorageContext";
 const Login = () => {
   const navigate = useNavigate();
-  const firebase = useFirebase();
   const emailRef = useRef(null);
   const passwordRef = useRef(null);
-  const [errors, setErrors] = useState("");
+  const { Login, getUser, user, lerrors, setLErrors } = useData();
 
-  useEffect(() => {
-    if (!firebase.loading && firebase.isLoggedIn) {
-      navigate("/");
-    }
-  }, [firebase.loading, firebase.isLoggedIn, navigate]);
+  // useEffect(() => {
+  //   if (user === null) {
+  //     navigate("/signup");
+  //   }
+  // }, [user, navigate]);
 
   const handleLogin = async (e) => {
     e.preventDefault();
     const email = emailRef.current.value;
     const password = passwordRef.current.value;
-
-    try {
-      setErrors("");
-      await firebase.LoginwithEmail(email, password);
-    } catch (err) {
-      setErrors(err.message || "Something went wrong");
-    }
-  };
-
-  const handleGoogleSignup = async () => {
-    try {
-      await firebase.googleLogin();
-    } catch (error) {
-      setErrors(error.message || "Google login failed");
+    const data=await Login(email, password);
+    if (data.success) {
+      navigate("/");
     }
   };
 
@@ -42,7 +29,7 @@ const Login = () => {
       <Helmet>
         <title>Log in to your Account</title>
       </Helmet>
-      <form  onSubmit={handleLogin}>
+      <form onSubmit={handleLogin}>
         <div
           className="onmobile"
           style={{
@@ -67,7 +54,7 @@ const Login = () => {
             Login to Your Account
           </h2>
 
-          {errors && (
+          {lerrors && (
             <div
               style={{
                 border: "1px solid #ff4d4d",
@@ -77,11 +64,7 @@ const Login = () => {
                 marginBottom: "20px",
               }}
             >
-              <ul style={{ margin: 0, paddingLeft: "20px" }}>
-                {errors.map((err, index) => (
-                  <li key={index}>{err.msg || err}</li>
-                ))}
-              </ul>
+              <ul style={{ margin: 0, paddingLeft: "20px" }}>{lerrors}</ul>
             </div>
           )}
 
@@ -156,44 +139,6 @@ const Login = () => {
             type="submit"
           >
             Login
-          </button>
-
-          <div
-            style={{
-              textAlign: "center",
-              margin: "0.6rem 0",
-              fontWeight: "500",
-              color: "#666",
-            }}
-          >
-            or
-          </div>
-
-          <button
-            type="button"
-            onClick={handleGoogleSignup}
-            style={{
-              padding: "12px",
-              width: "100%",
-              fontWeight: "600",
-              fontSize: "1rem",
-              borderRadius: "10px",
-              border: "1px solid #ccc",
-              backgroundColor: "#fff",
-              color: "#444",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "10px",
-              marginBottom: "10px",
-            }}
-          >
-            <img
-              src="/google.png"
-              alt="Google logo"
-              style={{ width: "24px", height: "24px" }}
-            />
-            Sign up with Google
           </button>
 
           <p

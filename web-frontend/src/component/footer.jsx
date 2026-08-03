@@ -17,7 +17,7 @@ function Footer() {
           className="mb-0 text-secondary"
           style={{ textAlign: "left", flex: 1 }}
         >
-          © 2025 ThinkDeep.Com
+          © 2025 Qubic.Com
         </p>
         <ul className="nav col-md-4 justify-content-end">
           <li className="nav-item">
@@ -73,7 +73,7 @@ function Footer() {
             </Link>
           </li>
         </ul>
-        <p className="text-center text-secondary">© 2025 ThinkDeep.com</p>
+        <p className="text-center text-secondary">© 2025 Qubic.com</p>
       </footer>
     </>
   );

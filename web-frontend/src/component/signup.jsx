@@ -1,28 +1,17 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet";
-import { useFirebase } from "../context/postlist";
 import Loader from "./loader";
+import { useData } from "../context/StorageContext";
 
 const Signup = () => {
   const navigate = useNavigate();
-  const firebase = useFirebase();
   const nameRef = useRef(null);
   const emailRef = useRef(null);
   const usernameRef = useRef(null);
   const passwordRef = useRef(null);
   const confirmPasswordRef = useRef(null);
-  const [errors, setErrors] = useState("");
-
-  useEffect(() => {
-    if (!firebase.loading && firebase.isLoggedIn) {
-      navigate("/");
-    }
-  }, [firebase.loading, firebase.isLoggedIn, navigate]);
-
-  if (firebase.loading) {
-    return <Loader/>; 
-  }
+  const { Signup ,serrors,setSErrors} = useData();
 
   const handleSignup = async (e) => {
     e.preventDefault();
@@ -32,27 +21,22 @@ const Signup = () => {
     const password = passwordRef.current.value;
     const confirmpassword = confirmPasswordRef.current.value;
 
-    if (!name || !email || !username || !password || !confirmpassword) {
-      setErrors("All fields are required");
-      return;
-    }
     if (password != confirmpassword) {
-      setErrors("Passwords do not match");
+      setSErrors("Passwords do not match");
+      passwordRef.current.value=null;
+      confirmPasswordRef.current.value=null;
       return;
     }
-    try {
-      setErrors("");
-      await firebase.createUserWithEmail(email, password, name, username);
-    } catch (err) {
-      setErrors(err.message);
+    const Userdata={
+      Name:name,
+      UserName:username,
+      Email:email,
+      Password:password
     }
-  };
 
-  const handleGoogleSignup = async () => {
-    try {
-      await firebase.googleLogin();
-    } catch (error) {
-      setErrors(error.message || "Google signup failed");
+    const data=await Signup(Userdata);
+    if(data.success){
+      navigate("/");
     }
   };
 
@@ -87,7 +71,7 @@ const Signup = () => {
                 Create Your Account
               </h2>
 
-              {errors && <div className="alert alert-danger">{errors}</div>}
+              {serrors && <div className="alert alert-danger">{serrors}</div>}
 
               <form onSubmit={handleSignup}>
                 <div className="mb-3 ">
@@ -188,31 +172,6 @@ const Signup = () => {
                   Sign Up
                 </button>
               </form>
-
-              <div className="text-center  mb-2">or</div>
-
-              <button
-                type="button"
-                onClick={handleGoogleSignup}
-                className="  w-100 d-flex align-items-center justify-content-center gap-2"
-                style={{
-                  padding: "10px",
-                  fontSize: "0.95rem",
-                  background: "#ffff",
-                  border: "none",
-                  borderRadius: "8px",
-                  color: "rgba(62, 58, 58, 1)",
-                  fontWeight: "600",
-                  userSelect: "none",
-                }}
-              >
-                <img
-                  src="/google.png"
-                  alt="Google"
-                  style={{ width: "2rem", height: "2rem" }}
-                />
-                Sign up with Google
-              </button>
 
               <p
                 className="mt-4 text-center"

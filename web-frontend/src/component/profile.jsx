@@ -8,36 +8,23 @@ import { BsCalendarDate } from "react-icons/bs";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import SmallLoader from "./smallloader";
-import { useFirebase } from "../context/postlist";
+import { useData } from "../context/StorageContext";
 dayjs.extend(relativeTime);
 
 const Profile = () => {
   const location = useLocation();
-  const firebase = useFirebase();
   const currentPath = location.pathname;
   const navigate = useNavigate();
-  const [user, setUser] = useState(null);
+  const [User, setUser] = useState(null);
   const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [load, setLoad] = useState(false);
+  const [profileLoading, setProfileLoading] = useState(true);
+  const { user } = useData();
 
-  // Session check
   useEffect(() => {
-    if (!firebase.user) {
-      navigate("/login", { replace: true });
-      return;
-    }
-    const fetchUser = async () => {
-      const userData = await firebase.getUser();
-      setUser(userData);
-    };
+    if (!user) navigate("/login");
+  }, [user, navigate]);
 
-    fetchUser();
-  }, [firebase.user, navigate]);
-
-  console.log(user);
-
-  if (firebase.loading || !firebase?.user) return <Loader />;
 
   return (
     <>
@@ -48,7 +35,7 @@ const Profile = () => {
       <div className="container profile-container py-3 px-3 px-sm-4">
         <div className="d-flex flex-column flex-sm-row gap-3 mb-3 align-items-sm-start align-items-center text-center text-sm-start">
           <img
-            src={user?.profilePhoto}
+            src={user?.ProfileImage || "/default-profile.jpg"}
             alt="Avatar"
             className="profile-avatar"
           />
@@ -56,9 +43,9 @@ const Profile = () => {
           <div className="flex-grow-1">
             <div className="d-flex flex-row justify-content-between align-items-center mb-2 gap-2 flex-wrap">
               <div className="text-start">
-                <h5 className="fw-bold mb-1 mb-sm-0">{user?.name}</h5>
+                <h5 className="fw-bold mb-1 mb-sm-0">{user?.Name}</h5>
                 <p className=" mb-0" style={{ color: "#71767b" }}>
-                  @{user?.username}
+                  @{user?.UserName}
                 </p>
               </div>
 
@@ -74,10 +61,10 @@ const Profile = () => {
               className="d-flex flex-wrap gap-3  mb-2"
               style={{ color: "#71767b" }}
             >
-              {user?.location && (
+              {user?.Location && (
                 <span>
                   <FaMapMarkerAlt size={14} className="me-1" />
-                  {user?.location}
+                  {user?.Location}
                 </span>
               )}
               {user?.DOB && (
@@ -94,13 +81,13 @@ const Profile = () => {
                 <BsCalendarDate size={14} className="me-1" />
                 Joined{" "}
                 {user?.createdAt
-                  ? dayjs(user.createdAt.toDate()).format("MMM YYYY")
+                  ? dayjs(user.createdAt).format("MMM YYYY")
                   : ""}
               </span>
             </div>
 
-            {user?.bio && (
-              <p className="fw-medium small mt-2 text-start">{user?.bio}</p>
+            {user?.About && (
+              <p className="fw-medium small mt-2 text-start">{user?.About}</p>
             )}
           </div>
         </div>
@@ -154,12 +141,12 @@ const Profile = () => {
                     }}
                     onClick={async () => {
                       const sure = window.confirm(
-                        "Are you sure you want to delete the post?"
+                        "Are you sure you want to delete the post?",
                       );
                       if (sure) {
                         await deletePost(post?._id);
                         setPosts((prev) =>
-                          prev.filter((p) => p._id !== post?._id)
+                          prev.filter((p) => p._id !== post?._id),
                         );
                       }
                     }}
@@ -169,7 +156,7 @@ const Profile = () => {
 
                   <div className="d-flex align-items-center mb-2">
                     <img
-                      src={user?.profilePhoto || "/webicon3.png"}
+                      src={user?.profilePhoto || "/default-profile.jpg"}
                       alt="avatar"
                       className="rounded-circle me-2"
                       style={{
@@ -182,7 +169,9 @@ const Profile = () => {
                       <strong>{user?.name || "Unknown"}</strong>
                       <div style={{ color: "#71767b" }}>
                         @{user?.username || "anonymous"} •{" "}
-                        {dayjs(post?.createdAt).fromNow()}
+                        {user?.createdAt
+                          ? dayjs(user.createdAt).format("MMM YYYY")
+                          : ""}
                       </div>
                     </div>
                   </div>

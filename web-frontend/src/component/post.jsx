@@ -4,7 +4,7 @@ import { MdClose } from "react-icons/md";
 import { useState } from "react";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
-
+import "./post.css";
 dayjs.extend(relativeTime);
 
 const Media = ({ post }) => {
@@ -19,11 +19,7 @@ const Media = ({ post }) => {
 
   const toggleText = () => setExpanded((v) => !v);
 
-  /* =======================
-     VOTING
-  ======================= */
-
-  const handleBoost = () => {
+  const handleLike = () => {
     if (active === "like") {
       setLikes((v) => v - 1);
       setActive("");
@@ -32,10 +28,9 @@ const Media = ({ post }) => {
       setLikes((v) => v + 1);
       setActive("like");
     }
-    // TODO: backend update
   };
 
-  const handleDown = () => {
+  const handleDislike = () => {
     if (active === "dislike") {
       setDislikes((v) => v - 1);
       setActive("");
@@ -44,12 +39,7 @@ const Media = ({ post }) => {
       setDislikes((v) => v + 1);
       setActive("dislike");
     }
-    // TODO: backend update
   };
-
-  /* =======================
-     COMMENTS
-  ======================= */
 
   const handleAddComment = () => {
     if (!commentText.trim()) return;
@@ -64,30 +54,21 @@ const Media = ({ post }) => {
     ]);
 
     setCommentText("");
-    // TODO: backend update
   };
-
-  /* =======================
-     SAVE
-  ======================= */
 
   const handleSave = () => setSaved(true);
   const handleUnsave = () => setSaved(false);
 
   return (
     <>
-      {/* ================= POST ================= */}
       <article className="tweet">
-        {/* AVATAR */}
         <img
-          src={post?.profilePhoto || "/webicon3.png"}
+          src={post?.profilePhoto || "/default-profile.jpg"}
           alt="avatar"
           className="tweet-avatar"
         />
 
-        {/* CONTENT */}
         <div className="tweet-body">
-          {/* HEADER */}
           <div className="tweet-header">
             <strong>{post.name || "Unknown User"}</strong>
             <span className="tweet-meta">
@@ -96,7 +77,6 @@ const Media = ({ post }) => {
             </span>
           </div>
 
-          {/* TEXT */}
           <p className={`tweet-text ${expanded ? "expanded" : ""}`}>
             {post.text}
           </p>
@@ -107,14 +87,11 @@ const Media = ({ post }) => {
             </span>
           )}
 
-          {/* IMAGE */}
           {post.imageUrl && (
             <img src={post.imageUrl} alt="post" className="tweet-image" />
           )}
 
-          {/* ================= ACTIONS ================= */}
           <div className="tweet-actions">
-            {/* COMMENT */}
             <span
               className="tweet-action"
               onClick={() => setShowComments(true)}
@@ -123,28 +100,23 @@ const Media = ({ post }) => {
               {comments.length > 0 && <small>{comments.length}</small>}
             </span>
 
-            {/* LIKE */}
             <span
               className={`tweet-action ${
                 active === "like" ? "active-like" : ""
               }`}
-              onClick={handleBoost}
             >
               <BiUpvote />
               {likes > 0 && <small>{likes}</small>}
             </span>
 
-            {/* DISLIKE */}
             <span
               className={`tweet-action ${
                 active === "dislike" ? "active-dislike" : ""
               }`}
-              onClick={handleDown}
             >
               <BiUpvote style={{ transform: "rotate(180deg)" }} />
             </span>
 
-            {/* SAVE */}
             <span
               className="tweet-action"
               style={{ marginLeft: "auto" }}
@@ -156,36 +128,49 @@ const Media = ({ post }) => {
         </div>
       </article>
 
-      {/* ================= COMMENTS ================= */}
+
       {showComments && (
-        <div className="comments-sheet">
-          <MdClose
-            size={20}
+        <>
+          <div
+            className="comments-overlay"
             onClick={() => setShowComments(false)}
-            className="close-btn"
           />
 
-          <h5>Replies</h5>
-
-          {comments.length === 0 && <p className="muted">No replies yet.</p>}
-
-          {comments.map((c, i) => (
-            <div key={i} className="comment">
-              <strong>{c.name}</strong>
-              <span> · {dayjs(c.createdAt).fromNow()}</span>
-              <p>{c.text}</p>
+          <div className="comments-sheet">
+            <div className="comments-header">
+              <h5>Replies</h5>
+              <MdClose
+                size={24}
+                className="close-btn"
+                onClick={() => setShowComments(false)}
+              />
             </div>
-          ))}
 
-          <div className="comment-box">
-            <input
-              value={commentText}
-              onChange={(e) => setCommentText(e.target.value)}
-              placeholder="Post your reply"
-            />
-            <button onClick={handleAddComment}>Reply</button>
+            <div className="comments-list">
+              {comments.length === 0 && (
+                <p className="muted">No replies yet.</p>
+              )}
+
+              {comments.map((c, i) => (
+                <div key={i} className="comment">
+                  <strong>{c.name}</strong>
+                  <span> · {dayjs(c.createdAt).fromNow()}</span>
+                  <p>{c.text}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="comment-box">
+              {" "}
+              <input
+                value={commentText}
+                onChange={(e) => setCommentText(e.target.value)}
+                placeholder="Post your reply"
+              />
+              <button onClick={handleAddComment}>Reply</button>
+            </div>
           </div>
-        </div>
+        </>
       )}
     </>
   );
